@@ -1,0 +1,73 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// User（従業員/アルバイト）
+model User {
+  id              String           @id @default(cuid())
+  name            String
+  token           String           @unique
+  role            Role             @default(EMPLOYEE)
+  shifts          Shift[]
+  recurringShifts RecurringShift[]
+  createdAt       DateTime         @default(now())
+}
+
+// RecurringShift（固定シフトパターン）
+model RecurringShift {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dayOfWeek Int       // 0=日曜, 1=月曜, ..., 6=土曜
+  startTime String    // "09:00" 形式
+  endTime   String    // "17:00" 形式
+  isActive  Boolean   @default(true)
+  note      String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  shifts    Shift[]
+}
+
+// Shift（個別シフト）
+model Shift {
+  id               String          @id @default(cuid())
+  userId           String
+  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date             DateTime
+  startTime        String          // "09:00" 形式
+  endTime          String          // "17:00" 形式
+  status           ShiftStatus     @default(DRAFT)
+  note             String?
+  recurringShiftId String?
+  recurringShift   RecurringShift? @relation(fields: [recurringShiftId], references: [id], onDelete: SetNull)
+  isException      Boolean         @default(false) // 固定シフトの例外（休み等）
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+}
+
+// Admin（管理者）
+model Admin {
+  id        String   @id @default(cuid())
+  name      String
+  token     String   @unique
+  createdAt DateTime @default(now())
+}
+
+enum Role {
+  EMPLOYEE
+  ADMIN
+}
+
+enum ShiftStatus {
+  DRAFT     // 従業員が入力中
+  SUBMITTED // 提出済み
+  CONFIRMED // 管理者が確定
+}
