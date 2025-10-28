@@ -93,25 +93,66 @@ npm run dev
    - 該当月の全シフトが確定状態になります
    - 確定後は従業員は編集できません
 
-## データベース
+## 本番環境へのデプロイ (Vercel + Supabase)
 
-SQLiteを使用しています。データベースファイルは `prisma/dev.db` に保存されます。
+### 前提条件
+- GitHubアカウント
+- Supabaseアカウント（無料）
+- Vercelアカウント（無料）
 
-### データベースをリセットする場合
+### ステップ1: Supabaseのセットアップ
+
+1. https://supabase.com にアクセスしてアカウント作成
+2. 「New Project」をクリック
+3. プロジェクト情報を入力：
+   - Name: `timeshift`
+   - Database Password: 強力なパスワードを設定（メモしておく）
+   - Region: `Northeast Asia (Tokyo)`
+4. 「Create new project」をクリック（2-3分待つ）
+5. 左サイドバーの「Settings」→「Database」をクリック
+6. 「Connection string」の「URI」をコピー（`[YOUR-PASSWORD]`を実際のパスワードに置き換える）
+
+### ステップ2: Vercelへのデプロイ
+
+1. https://vercel.com にアクセスしてアカウント作成（GitHubでログイン推奨）
+2. 「Add New」→「Project」をクリック
+3. GitHubリポジトリをインポート
+4. 「Environment Variables」セクションで以下を設定：
+   - Name: `DATABASE_URL`
+   - Value: Supabaseからコピーした接続文字列
+5. 「Deploy」をクリック
+
+デプロイが完了すると、VercelからURLが発行されます（例：`https://timeshift-xxx.vercel.app`）
+
+### ステップ3: 初期データの投入
+
+デプロイ後、初期データを投入する必要があります：
+
+1. ローカルで以下のコマンドを実行：
 
 ```bash
-rm prisma/dev.db
-npm run db:push
+# Supabaseの接続URLを環境変数に設定
+export DATABASE_URL="postgresql://postgres:パスワード@xxx.supabase.co:5432/postgres"
+
+# 初期データを投入
 npm run db:seed
 ```
+
+または、Vercelのダッシュボードから手動でユーザーを追加できます。
+
+## データベース
+
+本番環境ではSupabase（PostgreSQL）を使用します。
+ローカル開発では引き続きPostgreSQLまたはSQLiteを使用できます。
 
 ## 技術スタック
 
 - **フレームワーク**: Next.js 14 (App Router)
 - **言語**: TypeScript
-- **データベース**: SQLite
+- **データベース**: PostgreSQL (Supabase)
 - **ORM**: Prisma
 - **スタイリング**: Tailwind CSS
+- **ホスティング**: Vercel
 
 ## 開発
 
