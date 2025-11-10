@@ -33,6 +33,21 @@ export default function Home() {
               /admin/[管理者トークン]
             </code>
           </div>
+
+          <a
+            href="/transcribe"
+            className="block border-2 border-gray-200 rounded-lg p-6 hover:border-purple-400 transition cursor-pointer"
+          >
+            <h2 className="text-xl font-semibold mb-2 text-gray-800">
+              AI文字起こし
+            </h2>
+            <p className="text-gray-600 mb-4">
+              OpenAI Whisperによる高精度な音声文字起こし
+            </p>
+            <div className="text-sm text-purple-600 font-medium">
+              → 文字起こしページへ
+            </div>
+          </a>
         </div>
 
         <div className="mt-12 text-center text-sm text-gray-500">
